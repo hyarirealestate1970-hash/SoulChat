@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ساعة رقمية - Time Zones</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+        }
+
+        .clocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .clock-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .clock-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .clock-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .clock-time {
+            font-size: 2.5em;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .clock-timezone {
+            font-size: 0.9em;
+            opacity: 0.9;
+            color: #f0f0f0;
+        }
+
+        .current-time {
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+        }
+
+        .current-time h2 {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .current-time .time-display {
+            font-size: 3em;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .current-time .date-display {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 25px;
+            }
+
+            .clock-time {
+                font-size: 1.8em;
+            }
+
+            .current-time .time-display {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⏰ ساعة عالمية | World Clock</h1>
+        
+        <div class="clocks-grid" id="clocksContainer"></div>
+
+        <div class="current-time">
+            <h2>الوقت الحالي | Current Time</h2>
+            <div class="time-display" id="currentTime">00:00:00</div>
+            <div class="date-display" id="currentDate">Loading...</div>
+        </div>
+    </div>
+
+    <script>
+        const timezones = [
+            { name: 'دمشق | Damascus', timezone: 'Asia/Damascus' },
+            { name: 'بيروت | Beirut', timezone: 'Asia/Beirut' },
+            { name: 'القاهرة | Cairo', timezone: 'Africa/Cairo' },
+            { name: 'الرياض | Riyadh', timezone: 'Asia/Riyadh' },
+            { name: 'دبي | Dubai', timezone: 'Asia/Dubai' },
+            { name: 'لندن | London', timezone: 'Europe/London' },
+            { name: 'باريس | Paris', timezone: 'Europe/Paris' },
+            { name: 'نيويورك | New York', timezone: 'America/New_York' },
+            { name: 'لوس أنجليس | Los Angeles', timezone: 'America/Los_Angeles' },
+            { name: 'طوكيو | Tokyo', timezone: 'Asia/Tokyo' },
+            { name: 'سيدني | Sydney', timezone: 'Australia/Sydney' },
+            { name: 'أستانبول | Istanbul', timezone: 'Europe/Istanbul' }
+        ];
+
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        function formatDate(date) {
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            return date.toLocaleDateString('ar-SA', options);
+        }
+
+        function updateClocks() {
+            const container = document.getElementById('clocksContainer');
+            container.innerHTML = '';
+
+            timezones.forEach(tz => {
+                const time = new Date().toLocaleString('en-US', { 
+                    timeZone: tz.timezone 
+                });
+                const date = new Date(time);
+                
+                const clockBox = document.createElement('div');
+                clockBox.className = 'clock-box';
+                clockBox.innerHTML = `
+                    <div class="clock-title">${tz.name}</div>
+                    <div class="clock-time">${formatTime(date)}</div>
+                    <div class="clock-timezone">${tz.timezone}</div>
+                `;
+                container.appendChild(clockBox);
+            });
+
+            // Update current time
+            const now = new Date();
+            document.getElementById('currentTime').textContent = formatTime(now);
+            document.getElementById('currentDate').textContent = formatDate(now);
+        }
+
+        // Update clocks immediately and then every second
+        updateClocks();
+        setInterval(updateClocks, 1000);
+    </script>
+</body>
+</html>
